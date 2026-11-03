@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import PageHeader from '../../../components/clients/PageHeader';
 import SummaryChips from '../../../components/clients/SummaryChips';
 import FilterBar from '../../../components/clients/FilterBar';
@@ -17,7 +18,10 @@ import { ORDER_CLIENT_ROLES } from '../../../utils/access';
 export default function ClientsPage() {
   return (
     <RequireRole roles={ORDER_CLIENT_ROLES}>
-      <ClientsContent />
+      {/* Suspense: the content reads ?search= via useSearchParams (global-search deep links). */}
+      <Suspense fallback={null}>
+        <ClientsContent />
+      </Suspense>
     </RequireRole>
   );
 }
@@ -27,6 +31,13 @@ function ClientsContent() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const tableRef = useRef<HTMLDivElement>(null);
+
+  // Deep link from the global search palette: /clients?search=<party name>.
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const q = searchParams.get('search');
+    if (q) setSearch(q);
+  }, [searchParams]);
 
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<ClientFormState>(emptyClientForm());
