@@ -8,6 +8,7 @@ import { useNotification } from '../../context/NotificationContext';
 import { api } from '../../services/api';
 import { NotificationItem } from '../../types';
 import { EnconLogo } from '../common/EnconLogo';
+import { useGlobalSearch } from '../global-search/GlobalSearchProvider';
 import Link from 'next/link';
 import {
   Bell,
@@ -28,6 +29,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileSidebar }) => {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { showToast } = useNotification();
+  const { openPalette } = useGlobalSearch();
   const [showNotifMenu, setShowNotifMenu] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
 
@@ -84,15 +86,24 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileSidebar }) => {
         </div>
       </div>
 
-      {/* Center Search Bar */}
-      <div className="hidden md:flex items-center relative max-w-md w-full mx-4">
-        <Search className="w-4 h-4 absolute left-3 text-slate-400" />
-        <input
-          type="text"
-          placeholder="Search RFQs, Offers, Users, or Logs..."
-          className="w-full pl-9 pr-4 py-1.5 text-xs bg-slate-900/80 border border-slate-700/60 rounded-md text-slate-200 focus:outline-none focus:border-thermal-500 transition-colors"
-        />
-      </div>
+      {/* Center Search — opens the global search palette */}
+      <button
+        onClick={openPalette}
+        className="hidden md:flex items-center gap-2 max-w-md w-full mx-4 pl-3 pr-2 py-1.5 text-xs bg-slate-900/80 border border-slate-700/60 rounded-md text-slate-400 hover:border-thermal-500/60 hover:text-slate-300 transition-colors"
+      >
+        <Search className="w-4 h-4 shrink-0" />
+        <span className="flex-1 text-left">Search anything… (press Ctrl+K)</span>
+        <kbd className="rounded border border-slate-700 bg-slate-800/80 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-slate-500">⌘K</kbd>
+      </button>
+
+      {/* Mobile search trigger */}
+      <button
+        onClick={openPalette}
+        className="p-2 rounded-md bg-slate-800/60 hover:bg-slate-800 text-slate-300 md:hidden border border-slate-700/50"
+        aria-label="Open search"
+      >
+        <Search className="w-5 h-5 text-slate-200" />
+      </button>
 
       {/* Right Tools */}
       <div className="flex items-center gap-3">

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import PageHeader from '../../../components/order-in-hand/PageHeader';
 import SummaryChips from '../../../components/order-in-hand/SummaryChips';
 import FilterBar from '../../../components/order-in-hand/FilterBar';
@@ -18,7 +19,10 @@ import { ORDER_CLIENT_ROLES } from '../../../utils/access';
 export default function OrderInHandPage() {
   return (
     <RequireRole roles={ORDER_CLIENT_ROLES}>
-      <OrderInHandContent />
+      {/* Suspense: the content reads ?search= via useSearchParams (global-search deep links). */}
+      <Suspense fallback={null}>
+        <OrderInHandContent />
+      </Suspense>
     </RequireRole>
   );
 }
@@ -29,6 +33,13 @@ function OrderInHandContent() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const tableRef = useRef<HTMLDivElement>(null);
+
+  // Deep link from the global search palette: /order-in-hand?search=<job|po|party>.
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const q = searchParams.get('search');
+    if (q) setSearch(q);
+  }, [searchParams]);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);

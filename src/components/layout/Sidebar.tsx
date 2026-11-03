@@ -1,29 +1,11 @@
 "use client";
 
-import {
-	BarChart3,
-	Bell,
-	Briefcase,
-	Building2,
-	Calculator,
-	CalendarClock,
-	CheckSquare,
-	ClipboardList,
-	Cpu,
-	FileSpreadsheet,
-	History,
-	Landmark,
-	LayoutDashboard,
-	Lock,
-	ShieldAlert,
-	Users,
-	X,
-} from "lucide-react";
+import { Lock, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
 import { useAuth } from "../../context/AuthContext";
-import { ORDER_CLIENT_ROLES } from "../../utils/access";
+import { NAV_ITEMS, isNavItemVisible } from "../../config/navigation";
 import { EnconLogo } from "../common/EnconLogo";
 
 interface SidebarProps {
@@ -38,101 +20,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 	const pathname = usePathname();
 	const { user, hasPermission } = useAuth();
 
-	const navItems = [
-		{ label: "Dashboard", path: "/", icon: LayoutDashboard, perm: null },
-		{
-			label: "RFQ & Offer Tracker",
-			path: "/rfq",
-			icon: FileSpreadsheet,
-			perm: null,
-		},
-		{
-			label: "Order in Hand",
-			path: "/order-in-hand",
-			icon: ClipboardList,
-			perm: null,
-			roles: ORDER_CLIENT_ROLES,
-		},
-		{
-			label: "Clients",
-			path: "/clients",
-			icon: Building2,
-			perm: null,
-			roles: ORDER_CLIENT_ROLES,
-		},
-		{
-			label: "Admin Review Portal",
-			path: "/review",
-			icon: CheckSquare,
-			perm: null,
-			reviewOnly: true,
-		},
-		{
-			label: "User Management",
-			path: "/users",
-			icon: Users,
-			perm: "USER_MGMT",
-		},
-		{
-			label: "Employees",
-			path: "/employees",
-			icon: Briefcase,
-			perm: "HR_EMPLOYEES",
-		},
-		{
-			label: "Offices",
-			path: "/offices",
-			icon: Building2,
-			perm: "HR_OFFICES",
-		},
-		{
-			label: "Attendance",
-			path: "/attendance",
-			icon: CalendarClock,
-			perm: "HR_ATTENDANCE",
-		},
-		{
-			label: "Role & Permissions",
-			path: "/roles",
-			icon: ShieldAlert,
-			perm: "ROLE_MGMT",
-		},
-		{
-			label: "Employee Analytics",
-			path: "/analytics",
-			icon: BarChart3,
-			perm: "ANALYTICS",
-		},
-		{
-			label: "Audit Activity Logs",
-			path: "/activity",
-			icon: History,
-			perm: "ACTIVITY_LOGS",
-		},
-		{ label: "Notifications", path: "/notifications", icon: Bell, perm: null },
-		{
-			label: "Tally ERP Data",
-			path: "/tally",
-			icon: Calculator,
-			perm: "TALLY",
-		},
-		{
-			label: "Tally Books",
-			path: "/tally-books",
-			icon: Landmark,
-			perm: "TALLY",
-		},
-		{
-			label: "Future Extensions",
-			path: "/future-modules",
-			icon: Cpu,
-			perm: null,
-			adminOnly: true,
-		},
-	];
-
-	const userRole = (user?.role || "").toUpperCase();
-	const canReview = ["ADMIN", "CO", "GM", "PRODUCTION_HEAD"].includes(userRole);
+	// Same nav config + gating the global search palette uses — one source.
+	const navItems = NAV_ITEMS;
+	const access = {
+		userRole: String(user?.role || ""),
+		hasPermission,
+	};
 
 	const renderNav = () => (
 		<div className="space-y-3">
@@ -142,16 +35,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 				</h3>
 				<nav className="space-y-1">
 					{navItems.map((item) => {
-						if (item.reviewOnly && !canReview) return null;
-						if (item.adminOnly && userRole !== "ADMIN") return null;
-						if (
-							item.roles &&
-							!item.roles.map((r) => r.toUpperCase()).includes(userRole)
-						)
-							return null;
-						// Capability comes from the same matrix the API enforces. ADMIN
-						// bypasses inside hasPermission, so no separate role check is needed.
-						if (item.perm && !hasPermission(item.perm, "READ")) return null;
+						if (!isNavItemVisible(item, access)) return null;
 
 						const isActive = pathname === item.path;
 						const Icon = item.icon;
