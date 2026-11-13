@@ -46,6 +46,12 @@ export interface EnquiryLite {
 }
 
 // A client order as returned raw by getClientById (mongoose doc shape).
+export interface OrderLineItem {
+  description?: string;
+  qty?: number;
+  value?: number;
+}
+
 export interface ClientOrderLite {
   _id?: string;
   id?: string;
@@ -57,6 +63,7 @@ export interface ClientOrderLite {
   orderValueINR?: number;
   status?: string;
   expectedDespatch?: string | null;
+  lineItems?: OrderLineItem[];
 }
 
 export interface ClientDetailResponse {
