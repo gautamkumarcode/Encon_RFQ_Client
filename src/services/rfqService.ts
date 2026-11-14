@@ -110,6 +110,7 @@ export interface ActivityLogItem {
 	id: string;
 	userId?: string;
 	userEmail: string;
+	userName?: string;
 	action: string;
 	details?: string;
 	createdAt: string;

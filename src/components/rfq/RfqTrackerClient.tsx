@@ -3,6 +3,10 @@
 import { useAuth } from "@/context/AuthContext";
 import { useNotification } from "@/context/NotificationContext";
 import { DirectoryItem, Enquiry, rfqService } from "@/services/rfqService";
+import {
+	formatTimelineEntryDate,
+	parseTimelineHeader,
+} from "@/utils/rfqHelpers";
 import { getRolePermissions } from "@/utils/rfqPermissions";
 import {
 	keepPreviousData,
@@ -1519,14 +1523,34 @@ export default function RfqTrackerClient({
 												)
 													.split(/\n\n+/)
 													.filter(Boolean)
-													.map((raw, idx) => ({
-														_id: `legacy-${idx}`,
-														type: "Remark",
-														note: raw.trim(),
-														author:
-															historyTargetEnquiry.assignedTo || "Team Member",
-														createdAt: historyTargetEnquiry.dateReceived || "",
-													}));
+													.map((raw, idx) => {
+														// Same grammar as the enquiry detail timeline: each line
+														// reads "Type - Author - Date", and older ones store
+														// neither author nor date.
+														const match = raw.match(/^\[([^\]]+)\]\s*([\s\S]*)$/);
+														if (!match) {
+															return {
+																_id: `legacy-${idx}`,
+																type: "Remark",
+																note: raw.trim(),
+																author:
+																	historyTargetEnquiry.assignedTo || "Team Member",
+																createdAt: historyTargetEnquiry.dateReceived || "",
+															};
+														}
+														const { type, author, date } = parseTimelineHeader(match[1]);
+														return {
+															_id: `legacy-${idx}`,
+															type: type || "Remark",
+															note: match[2].trim(),
+															author:
+																author ||
+																historyTargetEnquiry.assignedTo ||
+																"Team Member",
+															createdAt:
+																date || historyTargetEnquiry.dateReceived || "",
+														};
+													});
 
 									if (items.length === 0) {
 										return (
@@ -1538,17 +1562,9 @@ export default function RfqTrackerClient({
 
 									return items.map((entry: any, idx: number) => {
 										const typeLabel = entry.type || "Remark";
-										const formattedDate = entry.createdAt
-											? isNaN(new Date(entry.createdAt).getTime())
-												? entry.createdAt
-												: new Date(entry.createdAt).toLocaleString("en-US", {
-														month: "short",
-														day: "numeric",
-														year: "numeric",
-														hour: "2-digit",
-														minute: "2-digit",
-													})
-											: "N/A";
+										const formattedDate = formatTimelineEntryDate(
+											entry.createdAt,
+										);
 
 										return (
 											<div

@@ -36,9 +36,12 @@ import {
 
 import { GmailEmailViewer } from "@/components/rfq/GmailEmailViewer";
 import {
+	buildTimelineHeader,
 	formatFileSize,
+	formatTimelineEntryDate,
 	getAttachmentUrl,
 	isImageFile,
+	parseTimelineHeader,
 	STATUS_OPTIONS,
 } from "@/utils/rfqHelpers";
 import { getRolePermissions } from "@/utils/rfqPermissions";
@@ -171,7 +174,11 @@ export default function EnquiryDetailPage() {
 				}
 				queryClient.invalidateQueries({ queryKey: ["rfq-tracker"] });
 			} else {
-				const timestampHeader = `[${followupType} - ${callDate}]`;
+				const timestampHeader = buildTimelineHeader(
+					followupType,
+					user?.name || enquiry.assignedTo || "",
+					callDate,
+				);
 				const newEntry = `${timestampHeader} ${callNote.trim()}`;
 				const updatedFollowup = enquiry.followupRemarks
 					? `${newEntry}\n\n${enquiry.followupRemarks}`
@@ -399,25 +406,19 @@ export default function EnquiryDetailPage() {
 			.map((entry: string, idx: number) => {
 				const match = entry.match(/^\[([^\]]+)\]\s*([\s\S]*)/);
 				if (match) {
-					const headerParts = match[1].split(/\s*-\s*/);
-					const rawType = (headerParts[0] || "Remark").trim();
-					const author = (
-						headerParts[1] ||
-						enquiry.assignedTo ||
-						enquiry.companyName ||
-						"Team Member"
-					).trim();
-					const createdAt = (
-						headerParts[2] ||
-						enquiry.dateReceived ||
-						""
-					).trim();
+					// Split on the field separator only. An entry whose header carried an
+					// ISO date used to be torn apart on every hyphen: the year was shown as
+					// the author and the month became the date, which JS reads as Nov 2001.
+					const { type, author, date } = parseTimelineHeader(match[1]);
 					return {
 						_id: `legacy-${idx}`,
-						type: rawType,
+						type: type || "Remark",
 						note: match[2].trim(),
-						author,
-						createdAt,
+						// These headers never recorded who logged the entry, so fall back to
+						// the person the enquiry is assigned to rather than inventing a name.
+						author:
+							author || enquiry.assignedTo || enquiry.companyName || "Team Member",
+						createdAt: date || enquiry.dateReceived || "",
 					};
 				}
 				return {
@@ -545,7 +546,11 @@ export default function EnquiryDetailPage() {
 			let payloadToSave: Partial<Enquiry> = { ...enquiry };
 
 			if (callNote.trim()) {
-				const timestampHeader = `[Call Log - ${callDate}]`;
+				const timestampHeader = buildTimelineHeader(
+					"Call Log",
+					user?.name || enquiry.assignedTo || "",
+					callDate,
+				);
 				const newEntry = `${timestampHeader} ${callNote.trim()}`;
 				const updatedFollowup = enquiry.followupRemarks
 					? `${newEntry}\n\n${enquiry.followupRemarks}`
@@ -1557,7 +1562,7 @@ export default function EnquiryDetailPage() {
 									</div>
 									{enquiry.lastCallDate && (
 										<span className="text-[11px] px-3 py-1 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono font-semibold border border-slate-300/60 dark:border-slate-700">
-											Last Call: {enquiry.lastCallDate}
+											Last Call: {formatTimelineEntryDate(enquiry.lastCallDate)}
 										</span>
 									)}
 								</div>
@@ -1659,24 +1664,13 @@ export default function EnquiryDetailPage() {
 										<div className="bg-slate-100/80 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 rounded-xl p-3 max-h-[380px] overflow-y-auto space-y-2.5 custom-scrollbar">
 											{followupsList.map((entry: any, idx: number) => {
 												const typeLabel = entry.type || "Remark";
-												const isCall = typeLabel === "Call";
-												const isEmail = typeLabel === "Email";
-												const isMeeting = typeLabel === "Meeting";
+												const isCall = /call/i.test(typeLabel);
+												const isEmail = /email/i.test(typeLabel);
+												const isMeeting = /meeting/i.test(typeLabel);
 
-												const formattedDate = entry.createdAt
-													? isNaN(new Date(entry.createdAt).getTime())
-														? entry.createdAt
-														: new Date(entry.createdAt).toLocaleString(
-																"en-US",
-																{
-																	month: "short",
-																	day: "numeric",
-																	year: "numeric",
-																	hour: "2-digit",
-																	minute: "2-digit",
-																},
-															)
-													: "N/A";
+												const formattedDate = formatTimelineEntryDate(
+													entry.createdAt,
+												);
 
 												return (
 													<div
@@ -1801,6 +1795,7 @@ export default function EnquiryDetailPage() {
 								);
 
 								const actor =
+									log.userName ||
 									log.userEmail ||
 									parsed.updatedBy ||
 									parsed.uploadedBy ||
@@ -1850,13 +1845,20 @@ export default function EnquiryDetailPage() {
 										if (u.technical || u.assignedTo)
 											changes.push(`Assignee: ${u.technical || u.assignedTo}`);
 										if (u.salesResponsibility)
-											changes.push(`Sales: ${u.salesResponsibility}`);
+											changes.push(`Sales owner: ${u.salesResponsibility}`);
 										if (u.offerNo) changes.push(`Offer No: ${u.offerNo}`);
-										if (u.offerDate) changes.push(`Offer Date: ${u.offerDate}`);
+										if (u.offerDate)
+											changes.push(
+												`Offer Date: ${formatTimelineEntryDate(u.offerDate)}`,
+											);
 										if (u.nextActionDate)
-											changes.push(`Next Follow-up: ${u.nextActionDate}`);
+											changes.push(
+												`Next Follow-up: ${formatTimelineEntryDate(u.nextActionDate)}`,
+											);
 										if (u.lastCallDate)
-											changes.push(`Call Date: ${u.lastCallDate}`);
+											changes.push(
+												`Call Date: ${formatTimelineEntryDate(u.lastCallDate)}`,
+											);
 										if (u.pendingRemarks)
 											changes.push(`Pending Req: ${u.pendingRemarks}`);
 										if (u.companyName)
