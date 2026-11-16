@@ -69,6 +69,8 @@ const MODULE_CONFIG: Record<string, { label: string; desc: string; category: str
   HR_ATTENDANCE: { label: 'Attendance Register & Reports', desc: "View every employee's attendance; edit, regularize punches and export the monthly report", category: 'HR' },
   HR_HOLIDAYS: { label: 'Holiday Calendar', desc: 'Maintain the company / branch holiday list shown in both attendance calendars', category: 'HR' },
   ATTENDANCE_CLOCK: { label: 'Clock In / Out (Self-service)', desc: 'Lets the role clock itself in/out from the attendance app - grant to every staff role', category: 'HR' },
+  LEAVE_REQUEST: { label: 'Apply & Track Own Leave (Self-service)', desc: 'Let the role apply for leave, view their own requests and balance, and cancel a pending one - grant to every staff role', category: 'HR' },
+  HR_LEAVE: { label: 'Leave Approvals & Register', desc: "View every employee's leave requests and approve or reject them (approving writes LEAVE into attendance)", category: 'HR' },
 };
 
 /** Sections on the matrix, in display order. Unknown categories fall to the end. */

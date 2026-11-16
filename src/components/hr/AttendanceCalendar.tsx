@@ -18,8 +18,11 @@ export interface CalRow {
 const dayKey = (iso: string) => iso.slice(0, 10);
 const fmtHM = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+// A late clock-in is a present day that started late - show both words.
+const statusText = (s: string) => (s === 'LATE' ? 'PRESENT · LATE' : s.replace('_', ' '));
 
 // Status -> cell styling (same palette as the register chips).
+// LATE stays amber as the lateness accent even though it is a present day.
 const cellCls: Record<string, string> = {
   PRESENT: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
   LATE: 'bg-amber-500/15 border-amber-500/40 text-amber-300',
@@ -144,8 +147,9 @@ export default function AttendanceCalendar({
           const counts = { P: 0, L: 0, H: 0, A: 0 };
           if (!personMode) {
             for (const r of recs) {
-              if (r.status === 'PRESENT') counts.P++;
-              else if (r.status === 'LATE') counts.L++;
+              // Late arrivals are present too; L stays the "of which late" split.
+              if (r.status === 'PRESENT' || r.status === 'LATE') counts.P++;
+              if (r.status === 'LATE') counts.L++;
               else if (r.status === 'HALF_DAY') counts.H++;
               else if (r.status === 'ABSENT') counts.A++;
             }
@@ -173,7 +177,7 @@ export default function AttendanceCalendar({
               </p>
               {personRec ? (
                 <div className="mt-1 space-y-0.5">
-                  <p className="text-[9px] font-black leading-none">{personRec.status.replace('_', ' ')}</p>
+                  <p className="text-[9px] font-black leading-none">{statusText(personRec.status)}</p>
                   {fmtHM(personRec.clockIn?.time) && (
                     <p className="text-[9px] tabular-nums leading-none opacity-80">
                       {fmtHM(personRec.clockIn?.time)}
@@ -186,8 +190,10 @@ export default function AttendanceCalendar({
                 </div>
               ) : recs.length ? (
                 <div className="mt-1 space-y-0.5 text-[9px] font-bold tabular-nums leading-none">
-                  <p className="text-emerald-400">{counts.P} present</p>
-                  {counts.L > 0 && <p className="text-amber-400">{counts.L} late</p>}
+                  <p className="text-emerald-400">
+                    {counts.P} present
+                    {counts.L > 0 && <span className="text-amber-400"> ({counts.L} late)</span>}
+                  </p>
                   {counts.H > 0 && <p className="text-sky-400">{counts.H} half</p>}
                   {counts.A > 0 && <p className="text-rose-400">{counts.A} absent</p>}
                 </div>
@@ -215,7 +221,7 @@ export default function AttendanceCalendar({
         {personMode ? (
           Object.entries({
             PRESENT: 'Present',
-            LATE: 'Late',
+            LATE: 'Present · Late',
             HALF_DAY: 'Half Day',
             LEAVE: 'Leave',
             ABSENT: 'Absent',

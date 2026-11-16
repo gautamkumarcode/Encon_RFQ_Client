@@ -29,6 +29,8 @@ export interface AttendanceDetailRow {
   totalWorkMinutes: number | null;
   source?: string;
   remark?: string;
+  /** True when the end-of-day job closed this punch-less day as ABSENT. */
+  absent?: boolean;
 }
 
 const statusCls: Record<string, string> = {
@@ -99,8 +101,9 @@ export default function AttendanceDetailsModal({
           <div className="flex items-center gap-2">
             <span
               className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${statusCls[row.status] || 'text-slate-300 border-slate-700'}`}
+              title={row.status === 'LATE' ? 'Present, but clocked in after the late cutoff' : undefined}
             >
-              {row.status}
+              {row.status === 'LATE' ? 'PRESENT · LATE' : row.status}
             </span>
             <button onClick={onClose} className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800">
               <X className="w-4 h-4" />
@@ -120,6 +123,11 @@ export default function AttendanceDetailsModal({
               <Meta label="Office (day tag)" value={row.officeName || '—'} />
               <Meta label="Total Hours" value={fmtDur(row.totalWorkMinutes)} />
               <Meta label="Punched Via" value={row.source === 'MOBILE' ? 'Mobile app' : row.source === 'WEB' ? 'Web' : '—'} />
+              {row.status === 'ABSENT' && row.absent && (
+                <div className="col-span-2 md:col-span-4">
+                  <Meta label="Note" value="Auto-marked absent - no clock-in on a working day" />
+                </div>
+              )}
               {row.remark && (
                 <div className="col-span-2 md:col-span-4">
                   <Meta label="Remark" value={row.remark} />

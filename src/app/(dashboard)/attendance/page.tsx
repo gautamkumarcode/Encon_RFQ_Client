@@ -27,6 +27,8 @@ interface AttendanceRow {
   totalWorkMinutes: number | null;
   source?: string;
   remark: string;
+  /** True when the end-of-day job closed this punch-less day as ABSENT. */
+  absent?: boolean;
 }
 
 const fmtTime = (iso?: string | null) => (iso ? new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—');
@@ -41,6 +43,7 @@ const toLocalInput = (iso?: string | null) => {
 
 const statusCls: Record<string, string> = {
   PRESENT: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+  // Late arrival = still a present day; keep amber as the lateness accent.
   LATE: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
   HALF_DAY: 'bg-sky-500/10 text-sky-400 border-sky-500/20',
   ABSENT: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
@@ -59,6 +62,9 @@ function thisMonthRange() {
   const first = new Date(now.getFullYear(), now.getMonth(), 1);
   return { from: first.toISOString().slice(0, 10), to: now.toISOString().slice(0, 10) };
 }
+
+// A late clock-in is a present day that started late - say so on the chip.
+const statusLabel = (s: string) => (s === 'LATE' ? 'PRESENT · LATE' : s);
 
 export default function AttendancePage() {
   return (
@@ -367,9 +373,15 @@ function AttendanceContent() {
                     </td>
                     <td className="py-3.5 px-4 text-slate-300 tabular-nums">{fmtDur(r.totalWorkMinutes)}</td>
                     <td className="py-3.5 px-4">
-                      <span className={`px-2 py-0.5 rounded text-[10px] font-medium border ${statusCls[r.status] || ''}`}>
-                        {r.status}
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-medium border ${statusCls[r.status] || ''}`}
+                        title={r.status === 'LATE' ? 'Present, but clocked in after the late cutoff' : undefined}
+                      >
+                        {statusLabel(r.status)}
                       </span>
+                      {r.status === 'ABSENT' && r.absent && (
+                        <p className="text-[9px] text-slate-500 mt-1">auto - no clock-in</p>
+                      )}
                     </td>
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1">

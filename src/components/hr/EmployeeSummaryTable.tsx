@@ -10,6 +10,8 @@ interface LogRow {
   userEmail: string;
   officeName: string;
   status: string;
+  /** Set by the server when the day was auto-closed ABSENT with no punch. */
+  absent?: boolean;
   clockIn?: { time?: string | null };
   totalWorkMinutes: number | null;
 }
@@ -24,6 +26,8 @@ export interface EmployeeSummary {
   halfDay: number;
   leave: number;
   absent: number;
+  /** Days actually attended - excludes auto-absent (punch-less) closures. */
+  attended: number;
   totalMinutes: number;
   avgClockIn: string;
   offices: string[];
@@ -57,11 +61,14 @@ export function buildEmployeeSummary(rows: LogRow[]): EmployeeSummary[] {
       userName: first.userName,
       userEmail: first.userEmail,
       days: list.length,
-      present: list.filter((r) => r.status === 'PRESENT').length,
+      // LATE is a present day that started late, so it counts in both columns;
+      // auto-absent closures were never attended, so they stay out of `attended`.
+      present: list.filter((r) => r.status === 'PRESENT' || r.status === 'LATE').length,
       late: list.filter((r) => r.status === 'LATE').length,
       halfDay: list.filter((r) => r.status === 'HALF_DAY').length,
       leave: list.filter((r) => r.status === 'LEAVE').length,
       absent: list.filter((r) => r.status === 'ABSENT').length,
+      attended: list.filter((r) => !r.absent).length,
       totalMinutes: list.reduce((a, r) => a + (r.totalWorkMinutes || 0), 0),
       avgClockIn:
         avg == null
@@ -94,9 +101,9 @@ export default function EmployeeSummaryTable({
         <thead>
           <tr className="bg-slate-900/80 border-b border-slate-800 text-[11px] text-slate-400 font-semibold uppercase tracking-wider">
             <th className="py-3.5 px-4">Employee</th>
-            <th className="py-3.5 px-4 text-center">Days</th>
-            <th className="py-3.5 px-4 text-center">Present</th>
-            <th className="py-3.5 px-4 text-center">Late</th>
+            <th className="py-3.5 px-4 text-center" title="Days attended (excludes auto-absent days)">Days</th>
+            <th className="py-3.5 px-4 text-center" title="Present includes late arrivals">Present (incl. Late)</th>
+            <th className="py-3.5 px-4 text-center" title="Of the present days, how many started late">of which Late</th>
             <th className="py-3.5 px-4 text-center">Half Day</th>
             <th className="py-3.5 px-4 text-center">Leave</th>
             <th className="py-3.5 px-4 text-center">Absent</th>
@@ -117,9 +124,9 @@ export default function EmployeeSummaryTable({
                 <p className="font-bold text-white">{s.userName}</p>
                 <p className="text-[10px] text-slate-400">{s.userEmail}</p>
               </td>
-              <td className="py-3.5 px-4 text-center font-bold text-slate-200">{s.days}</td>
+              <td className="py-3.5 px-4 text-center font-bold text-slate-200">{s.attended}</td>
               <td className="py-3.5 px-4 text-center text-emerald-300">{s.present}</td>
-              <td className="py-3.5 px-4 text-center text-amber-300">{s.late}</td>
+              <td className="py-3.5 px-4 text-center text-amber-300">{s.late || '—'}</td>
               <td className="py-3.5 px-4 text-center text-sky-300">{s.halfDay}</td>
               <td className="py-3.5 px-4 text-center text-indigo-300">{s.leave}</td>
               <td className="py-3.5 px-4 text-center text-rose-300">{s.absent}</td>
