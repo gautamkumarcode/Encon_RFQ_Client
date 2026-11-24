@@ -1070,9 +1070,11 @@ export default function RfqTrackerClient({
 											{/* AGING */}
 											<td className="py-3.5 px-4 whitespace-nowrap">
 												<span className="px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-bold font-mono">
-													{getAgingDays(
-														e.dateReceived || e.receivedOn || e.createdAt,
-													)}
+													{e.daysOpen === null
+														? "Completed"
+														: getAgingDays(
+																e.dateReceived || e.receivedOn || e.createdAt,
+															)}
 												</span>
 											</td>
 
