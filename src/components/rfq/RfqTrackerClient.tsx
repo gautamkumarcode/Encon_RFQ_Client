@@ -119,10 +119,11 @@ export default function RfqTrackerClient({
 	const searchParams = useSearchParams();
 	const queryClient = useQueryClient();
 	const { showToast, showConfirm } = useNotification();
-	const { user } = useAuth();
+	const { user, hasPermission } = useAuth();
 	const { canReview, canEdit, isTechnicalOnly } = getRolePermissions(
 		user?.role,
 	);
+	const canAccessDrive = hasPermission("RFQ_DRIVE", "READ");
 
 	const initialTab = getTabFromUrl(searchParams.get("tab")) || "all";
 	const initialSearch = searchParams.get("search") || "";
@@ -328,6 +329,27 @@ export default function RfqTrackerClient({
 
 	const handleOpenCreate = () => {
 		router.push("/rfq/new");
+	};
+
+	const handleOpenDrive = async (id: string | number) => {
+		try {
+			const res = await rfqService.openDriveFolder(id);
+			if (res.driveFolderUrl) {
+				window.open(res.driveFolderUrl, "_blank");
+			} else {
+				showToast(
+					"Drive Setup Required",
+					"Google Drive credentials not configured in backend/.env",
+					"warning",
+				);
+			}
+		} catch (err: any) {
+			showToast(
+				"Drive Error",
+				err.message || "Failed to open Drive folder",
+				"error",
+			);
+		}
 	};
 
 	const handleInlineAssigneeChange = async (
@@ -1100,9 +1122,9 @@ export default function RfqTrackerClient({
 											{/* ACTIONS */}
 											<td className="py-3.5 px-4 text-right whitespace-nowrap">
 												<div className="flex items-center justify-end gap-2">
-													{e.driveFolderUrl && (
+													{canAccessDrive && e.driveFolderUrl && (
 														<a
-															href={e.driveFolderUrl}
+															href={e.driveFolderUrl} onClick={(event) => { event.preventDefault(); void handleOpenDrive(e.id); }}
 															target="_blank"
 															rel="noreferrer"
 															className="p-1.5 rounded-md text-emerald-400 hover:bg-emerald-500/10 transition-colors"

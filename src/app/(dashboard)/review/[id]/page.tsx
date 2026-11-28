@@ -33,9 +33,10 @@ export default function ReviewDetailPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { showToast } = useNotification();
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
   const userRole = (user?.role || '').toUpperCase();
   const canReview = ['ADMIN', 'CO', 'GM', 'PRODUCTION_HEAD'].includes(userRole);
+  const canAccessDrive = hasPermission('RFQ_DRIVE', 'READ');
 
   React.useEffect(() => {
     if (user && !canReview) {
@@ -117,6 +118,21 @@ export default function ReviewDetailPage() {
         a.filename.toLowerCase().includes('proposal')
     );
   }, [enquiry?.attachments]);
+
+  const handleOpenDrive = async () => {
+    if (!enquiryId) return;
+    try {
+      const res = await rfqService.openDriveFolder(enquiryId);
+      if (res.driveFolderUrl) {
+        window.open(res.driveFolderUrl, '_blank');
+        queryClient.invalidateQueries({ queryKey: ['review-enquiry', enquiryId] });
+      } else {
+        showToast('Drive Setup Required', 'Google Drive credentials not configured in backend/.env', 'warning');
+      }
+    } catch (err: any) {
+      showToast('Drive Error', err.message || 'Failed to open Drive folder', 'error');
+    }
+  };
 
   const handleVerify = async () => {
     if (!enquiryId) return;
@@ -210,32 +226,16 @@ export default function ReviewDetailPage() {
         </button>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={async () => {
-              if (!enquiryId) return;
-              try {
-                if (enquiry.driveFolderUrl) {
-                  window.open(enquiry.driveFolderUrl, '_blank');
-                } else {
-                  showToast('Drive Setup', 'Opening Google Drive RFQ folder...', 'info');
-                  const res = await rfqService.openDriveFolder(enquiryId);
-                  if (res.driveFolderUrl) {
-                    window.open(res.driveFolderUrl, '_blank');
-                    queryClient.invalidateQueries({ queryKey: ['review-enquiry', enquiryId] });
-                  } else {
-                    showToast('Drive Setup Required', 'Google Drive credentials not configured in backend/.env', 'warning');
-                  }
-                }
-              } catch (err: any) {
-                showToast('Drive Error', err.message || 'Failed to open Drive folder', 'error');
-              }
-            }}
-            className="px-3.5 py-1.5 rounded-md text-xs font-bold bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 shadow-sm transition-all flex items-center gap-1.5"
-            title="Open Google Drive folder for this RFQ"
-          >
-            <Folder className="w-3.5 h-3.5 text-emerald-400" /> Open Drive ↗
-          </button>
+          {canAccessDrive && (
+            <button
+              type="button"
+              onClick={handleOpenDrive}
+              className="px-3.5 py-1.5 rounded-md text-xs font-bold bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/40 shadow-sm transition-all flex items-center gap-1.5"
+              title="Open Google Drive folder for this RFQ"
+            >
+              <Folder className="w-3.5 h-3.5 text-emerald-400" /> Open Drive ↗
+            </button>
+          )}
 
           <span className="text-xs font-mono font-bold text-thermal-400 bg-thermal-500/10 px-2.5 py-1 rounded-xl border border-thermal-500/20">
             {enquiry.rfqId}

@@ -51,7 +51,7 @@ export default function EnquiryDetailPage() {
 	const router = useRouter();
 	const queryClient = useQueryClient();
 	const { showToast, showConfirm } = useNotification();
-	const { user } = useAuth();
+	const { user, hasPermission } = useAuth();
 	const {
 		userRole,
 		canReview,
@@ -60,6 +60,7 @@ export default function EnquiryDetailPage() {
 		canChangeStatus,
 		isTechnicalOnly,
 	} = getRolePermissions(user?.role);
+	const canAccessDrive = hasPermission("RFQ_DRIVE", "READ");
 	const isNew = params.id === "new";
 	const enquiryId = isNew ? null : (params.id as string);
 
@@ -801,7 +802,7 @@ export default function EnquiryDetailPage() {
 				</div>
 
 				<div className="flex flex-wrap md:flex-nowrap items-center gap-2 md:gap-2.5 w-full md:w-auto shrink-0">
-					{!isNew && (
+					{!isNew && canAccessDrive && (
 						<>
 							<button
 								type="button"
@@ -809,7 +810,7 @@ export default function EnquiryDetailPage() {
 									if (!enquiryId) return;
 									try {
 										if (enquiry.driveFolderUrl) {
-											window.open(enquiry.driveFolderUrl, "_blank");
+											const driveUrl = (await rfqService.openDriveFolder(enquiryId)).driveFolderUrl; if (driveUrl) window.open(driveUrl, "_blank");
 										} else {
 											showToast(
 												"Drive Folder",
@@ -985,7 +986,7 @@ export default function EnquiryDetailPage() {
 												if (!enquiryId) return;
 												try {
 													if (enquiry.driveFolderUrl) {
-														window.open(enquiry.driveFolderUrl, "_blank");
+														const driveUrl = (await rfqService.openDriveFolder(enquiryId)).driveFolderUrl; if (driveUrl) window.open(driveUrl, "_blank");
 													} else {
 														showToast(
 															"Drive Setup",
@@ -1016,6 +1017,7 @@ export default function EnquiryDetailPage() {
 												}
 											}}
 											className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors"
+											hidden={!canAccessDrive}
 											title="Open Google Drive folder">
 											Google Drive
 										</button>
