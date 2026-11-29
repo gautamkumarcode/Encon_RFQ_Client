@@ -76,7 +76,7 @@ export default function DashboardClient({ initialData }: DashboardClientProps) {
   }
 
   const { summaryCards, recentRFQs, recentOffers, topEmployees, monthlyTrends, followupDueRFQs } = data;
-  const isFullAccessRole = ['ADMIN', 'CO', 'GM', 'PRODUCTION_HEAD', 'SALES_MARKETING'].includes((user?.role || '').toUpperCase());
+  const isFullAccessRole = ['ADMIN', 'CEO', 'GM', 'PRODUCTION_HEAD', 'SALES_MARKETING'].includes((user?.role || '').toUpperCase());
   const userName = user?.name || 'Encon User';
   const followupList: FollowupDueRFQ[] = followupDueRFQs || [];
   const followupCount = followupList.length;

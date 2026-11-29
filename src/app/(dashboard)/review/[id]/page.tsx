@@ -35,7 +35,7 @@ export default function ReviewDetailPage() {
   const { showToast } = useNotification();
   const { user, hasPermission } = useAuth();
   const userRole = (user?.role || '').toUpperCase();
-  const canReview = ['ADMIN', 'CO', 'GM', 'PRODUCTION_HEAD'].includes(userRole);
+  const canReview = ['ADMIN', 'CEO', 'GM', 'PRODUCTION_HEAD'].includes(userRole);
   const canAccessDrive = hasPermission('RFQ_DRIVE', 'READ');
 
   React.useEffect(() => {
@@ -440,7 +440,7 @@ export default function ReviewDetailPage() {
                 <CheckSquare className="w-4 h-4 text-thermal-400" /> Multi-User Review & Admin Final Approval
               </h3>
               <p className="text-[11px] text-slate-400 mt-0.5">
-                Reviewers (GM, CO, Production) can verify and recommend. <strong>Only Admin can give Final Approval</strong> to dispatch offer to client.
+                Reviewers (GM, CEO, Production) can verify and recommend. <strong>Only Admin can give Final Approval</strong> to dispatch offer to client.
               </p>
             </div>
             {enquiry.status === 'Verified' && (
@@ -494,7 +494,7 @@ export default function ReviewDetailPage() {
               <XCircle className="w-3.5 h-3.5" /> Request Changes / Reject
             </button>
 
-            {/* Level 1: Verify & Recommend Button (Available for GM, CO, Production, Admin) */}
+            {/* Level 1: Verify & Recommend Button (Available for GM, CEO, Production, Admin) */}
             {enquiry.status !== 'Verified' && (
               <button
                 type="button"

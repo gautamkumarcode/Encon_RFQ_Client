@@ -75,7 +75,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode; initialUser?: U
   const hasPermission = (module: string, action: string): boolean => {
     if (!user) return false;
     // Mirror the backend requirePermission middleware exactly: ADMIN alone bypasses
-    // the matrix. CO/GM/PRODUCTION_HEAD used to bypass here too, so the UI offered
+    // the matrix. CEO/GM/PRODUCTION_HEAD used to bypass here too, so the UI offered
     // actions the API then rejected with a 403 — and their matrix was unenforceable.
     if ((user.role || '').toUpperCase() === 'ADMIN') return true;
     const perms = user.permissions || [];

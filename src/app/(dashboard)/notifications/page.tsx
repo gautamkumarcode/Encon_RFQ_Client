@@ -121,7 +121,7 @@ export default function NotificationsPage() {
         </div>
 
         {/* Publish Announcement Form (Admin / Director Only) */}
-        {['ADMIN', 'CO', 'GM', 'PRODUCTION_HEAD'].includes((user?.role || '').toUpperCase()) && (
+        {['ADMIN', 'CEO', 'GM', 'PRODUCTION_HEAD'].includes((user?.role || '').toUpperCase()) && (
           <div className="glass-card p-6 rounded-xl border border-slate-800 space-y-4">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <Megaphone className="w-4 h-4 text-thermal-500" /> Broadcast System Announcement

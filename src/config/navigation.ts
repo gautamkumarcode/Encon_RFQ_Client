@@ -32,7 +32,7 @@ export interface NavItem {
   perm: string | null;
   /** Hard role allowlist (mirrors the backend middleware, e.g. ORDER_CLIENT_ROLES). */
   roles?: string[];
-  /** Only shown to the review roles (ADMIN/CO/GM/PRODUCTION_HEAD). */
+  /** Only shown to the review roles (ADMIN/CEO/GM/PRODUCTION_HEAD). */
   reviewOnly?: boolean;
   /** ADMIN-only entry. */
   adminOnly?: boolean;
@@ -41,7 +41,7 @@ export interface NavItem {
 }
 
 // Roles allowed into the Admin Review Portal (mirrors getRolePermissions).
-export const REVIEW_ROLES = ['ADMIN', 'CO', 'GM', 'PRODUCTION_HEAD'];
+export const REVIEW_ROLES = ['ADMIN', 'CEO', 'GM', 'PRODUCTION_HEAD'];
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', path: '/', icon: LayoutDashboard, perm: null, keywords: ['home', 'overview'] },

@@ -1,23 +1,23 @@
 export function getRolePermissions(userRoleRaw?: string) {
 	const userRole = (userRoleRaw || "").toUpperCase().trim();
 
-	const canReview = ["ADMIN", "CO", "GM", "PRODUCTION_HEAD"].includes(userRole);
+	const canReview = ["ADMIN", "CEO", "GM", "PRODUCTION_HEAD"].includes(userRole);
 
 	const canEdit =
-		["ADMIN", "CO", "GM", "PRODUCTION_HEAD", "SALES_MARKETING", "TECHNICAL_PERSON", "TECHNICAL", "ENGINEER", "DESIGNER"].includes(userRole) ||
+		["ADMIN", "CEO", "GM", "PRODUCTION_HEAD", "SALES_MARKETING", "TECHNICAL_PERSON", "TECHNICAL", "ENGINEER", "DESIGNER"].includes(userRole) ||
 		userRole.includes("TECH") ||
 		userRole.includes("ENG") ||
 		userRole.includes("DESIGN") ||
 		userRole.includes("SALES");
 
 	const canChangeAssignment =
-		["ADMIN", "CO", "GM", "PRODUCTION_HEAD", "SALES_MARKETING"].includes(userRole) ||
+		["ADMIN", "CEO", "GM", "PRODUCTION_HEAD", "SALES_MARKETING"].includes(userRole) ||
 		userRole.includes("SALES") ||
 		userRole.includes("ADMIN") ||
 		userRole.includes("MARKETING");
 
 	const canChangeStatus =
-		["ADMIN", "CO", "GM", "PRODUCTION_HEAD", "SALES_MARKETING"].includes(userRole) ||
+		["ADMIN", "CEO", "GM", "PRODUCTION_HEAD", "SALES_MARKETING"].includes(userRole) ||
 		userRole.includes("SALES") ||
 		userRole.includes("ADMIN") ||
 		userRole.includes("MARKETING");
@@ -27,7 +27,7 @@ export function getRolePermissions(userRoleRaw?: string) {
 	// Purchase price / cost master visibility — PURCHASE team and above only.
 	// All other roles see only the final selling price.
 	const canViewPurchasePrices =
-		["ADMIN", "CO", "GM", "PRODUCTION_HEAD", "PURCHASE"].includes(userRole) ||
+		["ADMIN", "CEO", "GM", "PRODUCTION_HEAD", "PURCHASE"].includes(userRole) ||
 		userRole.includes("PURCHASE") ||
 		userRole.includes("ADMIN");
 

@@ -24,7 +24,7 @@ export default function ReviewDashboardPage() {
   const { user } = useAuth();
   const { showToast } = useNotification();
   const userRole = (user?.role || '').toUpperCase();
-  const canReview = ['ADMIN', 'CO', 'GM', 'PRODUCTION_HEAD'].includes(userRole);
+  const canReview = ['ADMIN', 'CEO', 'GM', 'PRODUCTION_HEAD'].includes(userRole);
 
   useEffect(() => {
     if (user && !canReview) {

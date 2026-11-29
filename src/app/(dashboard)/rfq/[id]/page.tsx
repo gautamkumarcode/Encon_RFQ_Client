@@ -327,7 +327,7 @@ export default function EnquiryDetailPage() {
 				r === "SALES_MARKETING" ||
 				r === "SALES" ||
 				r === "ADMIN" ||
-				r === "CO" ||
+				r === "CEO" ||
 				r === "GM" ||
 				r.includes("SALES") ||
 				r.includes("MARKETING") ||
