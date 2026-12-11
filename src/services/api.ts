@@ -26,18 +26,41 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+let refreshPromise: Promise<void> | null = null;
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes('/auth/login')) {
+    const reqUrl = String(originalRequest?.url || '');
+    const isAuthEndpoint =
+      reqUrl.includes('/auth/login') ||
+      reqUrl.includes('/auth/google') ||
+      reqUrl.includes('/auth/refresh');
+
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthEndpoint) {
       originalRequest._retry = true;
       try {
-        await axios.post('/api/auth/refresh', {}, { withCredentials: true });
-        return axios(originalRequest);
+        if (!refreshPromise) {
+          refreshPromise = axios
+            .post('/api/auth/refresh', {}, { withCredentials: true })
+            .then(() => undefined)
+            .finally(() => {
+              refreshPromise = null;
+            });
+        }
+        await refreshPromise;
+        return api(originalRequest);
       } catch (refreshErr) {
-        if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
-          window.location.href = '/login';
+        if (typeof window !== 'undefined') {
+          const path = window.location.pathname;
+          const isPublicAuthRoute =
+            path.startsWith('/login') ||
+            path.startsWith('/forgot-password') ||
+            path.startsWith('/reset-password');
+          if (!isPublicAuthRoute) {
+            window.location.href = '/login';
+          }
         }
       }
     }

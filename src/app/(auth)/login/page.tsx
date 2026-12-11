@@ -62,8 +62,8 @@ function LoginFormContent() {
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-white p-2.5 mb-4 shadow-xl border border-slate-200">
             <EnconLogo className="w-9 h-9" />
           </div>
-          <h1 className="text-2xl font-extrabold text-white tracking-wide">ENCON</h1>
-          <p className="text-xs text-slate-400 mt-1">Encon Thermal Engineers Pvt Ltd • Central Portal</p>
+          <h1 className="text-2xl font-extrabold text-white tracking-wide">ENCON CORE</h1>
+          <p className="text-xs text-slate-400 mt-1">Encon Thermal Engineers Pvt Ltd • Operations Portal</p>
         </div>
 
         {/* ERROR ALERT BOX */}
@@ -122,7 +122,7 @@ function LoginFormContent() {
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
             ) : (
               <>
-                <span>Sign In to Command Center</span>
+                <span>Sign In to Encon Core</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}

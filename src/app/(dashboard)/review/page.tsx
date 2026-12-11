@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { rfqService, Enquiry } from '@/services/rfqService';
 import { useAuth } from '@/context/AuthContext';
 import { useNotification } from '@/context/NotificationContext';
+import { REVIEW_ROLES } from '@/config/navigation';
 import {
   CheckSquare,
   Search,
@@ -24,7 +25,7 @@ export default function ReviewDashboardPage() {
   const { user } = useAuth();
   const { showToast } = useNotification();
   const userRole = (user?.role || '').toUpperCase();
-  const canReview = ['ADMIN', 'CEO', 'GM', 'PRODUCTION_HEAD'].includes(userRole);
+  const canReview = REVIEW_ROLES.includes(userRole);
 
   useEffect(() => {
     if (user && !canReview) {
@@ -42,6 +43,7 @@ export default function ReviewDashboardPage() {
       const res = await rfqService.getEnquiries({ tab: 'review' });
       return res.data || [];
     },
+    enabled: Boolean(user && canReview),
   });
 
   const allEnquiries: Enquiry[] = data || [];

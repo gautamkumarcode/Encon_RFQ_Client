@@ -81,8 +81,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileSidebar }) => {
           <EnconLogo className="w-6 h-6 md:w-7 md:h-7" />
         </div>
         <div>
-          <span className="font-extrabold text-lg md:text-xl text-white tracking-wide">ENCON</span>
-          <p className="text-[10px] text-slate-400 hidden sm:block">Thermal Engineers Pvt Ltd • Centralized OS</p>
+          <span className="font-extrabold text-lg md:text-xl text-white tracking-wide">ENCON CORE</span>
+          <p className="text-[10px] text-slate-400 hidden sm:block">Thermal Engineers Pvt Ltd</p>
         </div>
       </div>
 
@@ -110,6 +110,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleMobileSidebar }) => {
         {/* Notifications Dropdown */}
         <div className="relative" ref={notifMenuRef}>
           <button
+            type="button"
+            aria-label="Notifications"
             onClick={() => {
               setShowNotifMenu(!showNotifMenu);
               setShowUserMenu(false);

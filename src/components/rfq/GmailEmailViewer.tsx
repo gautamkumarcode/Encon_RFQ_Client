@@ -62,7 +62,15 @@ export function GmailEmailViewer({
 				.replace(/=0D/gi, "");
 		}
 
-		const isHtml = /<html|<body|<div|<p|<table|<br/i.test(cleaned);
+		const sanitizedHtml = cleaned
+			.replace(/<script[\s\S]*?<\/script>/gi, "")
+			.replace(/<iframe[\s\S]*?<\/iframe>/gi, "")
+			.replace(/<(?:object|embed|applet|base)[^>]*>/gi, "")
+			.replace(/<meta[^>]*http-equiv\s*=\s*["']?refresh["']?[^>]*>/gi, "")
+			.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+			.replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1=$2#$2');
+
+		const isHtml = /<html|<body|<div|<p|<table|<br/i.test(sanitizedHtml);
 
 		let srcDoc = "";
 		if (isHtml) {
@@ -81,7 +89,7 @@ export function GmailEmailViewer({
             pre { white-space: pre-wrap; word-break: break-word; font-family: inherit; }
           </style>
         </head>
-        <body>${cleaned}</body>
+        <body>${sanitizedHtml}</body>
         </html>
       `;
 		} else {
@@ -281,7 +289,7 @@ export function GmailEmailViewer({
 							onLoad={handleIframeLoad}
 							style={{ width: "100%", height: "100%", border: "none" }}
 							className="w-full h-full rounded-xl"
-							sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin"
+							sandbox="allow-popups"
 						/>
 					</div>
 				) : (

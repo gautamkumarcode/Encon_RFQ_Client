@@ -210,15 +210,16 @@ export default function RfqTrackerClient({
 		}
 	}, [searchParams]);
 
-	// Debounce search input by 350ms and update URL
+	// Debounce search input by 350ms and update URL only when the search text actually changed
 	useEffect(() => {
+		if (searchInput === debouncedSearch) return;
 		const timer = setTimeout(() => {
 			setDebouncedSearch(searchInput);
 			setPage(1);
 			updateUrlParams({ search: searchInput, page: 1 });
 		}, 350);
 		return () => clearTimeout(timer);
-	}, [searchInput]);
+	}, [searchInput, debouncedSearch]);
 
 	const isDefaultState =
 		page === 1 &&

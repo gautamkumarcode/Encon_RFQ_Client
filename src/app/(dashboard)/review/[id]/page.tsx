@@ -26,6 +26,8 @@ import {
   Folder,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { REVIEW_ROLES } from '@/config/navigation';
+import { getAttachmentUrl } from '@/utils/rfqHelpers';
 import Image from 'next/image';
 
 export default function ReviewDetailPage() {
@@ -35,7 +37,7 @@ export default function ReviewDetailPage() {
   const { showToast } = useNotification();
   const { user, hasPermission } = useAuth();
   const userRole = (user?.role || '').toUpperCase();
-  const canReview = ['ADMIN', 'CEO', 'GM', 'PRODUCTION_HEAD'].includes(userRole);
+  const canReview = REVIEW_ROLES.includes(userRole);
   const canAccessDrive = hasPermission('RFQ_DRIVE', 'READ');
 
   React.useEffect(() => {
@@ -60,16 +62,10 @@ export default function ReviewDetailPage() {
       const res = await rfqService.getEnquiryById(enquiryId);
       return res.data || null;
     },
-    enabled: !!enquiryId,
+    enabled: Boolean(enquiryId && user && canReview),
   });
 
   const enquiry: Enquiry | null = data;
-
-  const getAttachmentUrl = (attId: string | number, isDownload = false) => {
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
-    const dlParam = isDownload ? '?dl=1' : '';
-    return `${baseUrl}/rfq/attachments/${attId}${dlParam}`;
-  };
 
   const questionnaireFiles = useMemo(() => {
     if (!enquiry?.attachments) return [];
@@ -331,8 +327,16 @@ export default function ReviewDetailPage() {
               {enquiry.emailBody && (
                 <div className="mt-2">
                   <label className="text-[10px] font-bold text-slate-400 uppercase">Customer Email Body</label>
-                  <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800 max-h-48 overflow-y-auto custom-scrollbar text-[11px] text-slate-300 leading-relaxed">
-                    <div dangerouslySetInnerHTML={{ __html: enquiry.emailBody }} />
+                  <div className="bg-slate-950 rounded-xl border border-slate-800 h-48 overflow-hidden">
+                    <iframe
+                      title="Customer Email Body"
+                      sandbox=""
+                      className="w-full h-full border-0"
+                      srcDoc={`<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,-apple-system,sans-serif;font-size:11px;line-height:1.5;color:#cbd5e1;background:#020617;margin:10px;word-break:break-word}a{color:#38bdf8}img{max-width:100%;height:auto}</style></head><body>${enquiry.emailBody
+                        .replace(/<script[\s\S]*?<\/script>/gi, '')
+                        .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
+                        .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')}</body></html>`}
+                    />
                   </div>
                 </div>
               )}

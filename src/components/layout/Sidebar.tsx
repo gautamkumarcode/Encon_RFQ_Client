@@ -72,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 						<Lock className="w-3.5 h-3.5 text-thermal-500" /> RBAC Enforced
 					</div>
 					<p className="text-[10px] text-slate-500 mt-1">
-						Encon Thermal Enterprise v1.0.4
+						Encon Core v1.0.4
 					</p>
 				</div>
 			</aside>
@@ -95,10 +95,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 										<EnconLogo className="w-5 h-5" />
 									</div>
 									<span className="font-extrabold text-base text-white tracking-wide">
-										ENCON
+										ENCON CORE
 									</span>
 								</div>
 								<button
+									type="button"
+									aria-label="Close navigation menu"
 									onClick={onMobileClose}
 									className="p-1.5 rounded-md bg-slate-800 text-slate-400 hover:text-white">
 									<X className="w-4 h-4" />
@@ -112,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 								<Lock className="w-3.5 h-3.5 text-thermal-500" /> RBAC Enforced
 							</div>
 							<p className="text-[10px] text-slate-500 mt-1">
-								Encon Thermal Enterprise v1.0.4
+								Encon Core v1.0.4
 							</p>
 						</div>
 					</div>

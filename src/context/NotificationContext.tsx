@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AlertTriangle, AlertCircle, HelpCircle, CheckCircle2, X } from 'lucide-react';
 
 interface Toast {
@@ -33,13 +33,21 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [confirmConfig, setConfirmConfig] = useState<ConfirmConfig | null>(null);
 
   const showToast = (title: string, message?: string, type: Toast['type'] = 'info') => {
-    console.log('[NotificationContext] showToast:', { title, message, type });
     const id = Math.random().toString(36).substring(2);
     setToasts((prev) => [...prev, { id, title, message, type }]);
     setTimeout(() => {
       removeToast(id);
     }, 5000);
   };
+
+  useEffect(() => {
+    if (!confirmConfig) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setConfirmConfig(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmConfig]);
 
   const removeToast = (id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -65,7 +73,12 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
       {/* CUSTOM CONFIRMATION MODAL */}
       {confirmConfig && (
-        <div className="fixed inset-0 z-[999999] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-modal-title"
+          className="fixed inset-0 z-[999999] bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+        >
           <div className="glass-card bg-obsidian-900 border border-slate-800 rounded-xl w-full max-w-md p-6 space-y-4 shadow-2xl">
             <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
               <div className="flex items-center gap-3">
@@ -87,12 +100,13 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
                   )}
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">{confirmConfig.title}</h3>
+                  <h3 id="confirm-modal-title" className="text-sm font-bold text-white">{confirmConfig.title}</h3>
                   <p className="text-[11px] text-slate-400">Confirmation required</p>
                 </div>
               </div>
               <button
                 type="button"
+                aria-label="Close confirmation modal"
                 onClick={() => setConfirmConfig(null)}
                 className="text-slate-400 hover:text-white p-1"
               >

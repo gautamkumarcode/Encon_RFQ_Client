@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../../services/api';
 import { Calculator, Search, RefreshCw, FileSpreadsheet, CalendarDays } from 'lucide-react';
@@ -29,18 +29,24 @@ const inr = (value: number) =>
 
 export default function TallyPage() {
   const [partyQuery, setPartyQuery] = useState('');
+  const [debouncedParty, setDebouncedParty] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedParty(partyQuery), 350);
+    return () => clearTimeout(timer);
+  }, [partyQuery]);
 
   const { data: types } = useQuery<{ success: boolean; data: string[] }>({
     queryKey: ['tallyVoucherTypes'],
     queryFn: async () => (await api.get('/tally/voucher-types')).data,
   });
 
-  const { data, isLoading, refetch, isRefetching } = useQuery<TallyResponse>({
-    queryKey: ['tallyVouchers', partyQuery, typeFilter],
+  const { data, isLoading, isError, refetch, isRefetching } = useQuery<TallyResponse>({
+    queryKey: ['tallyVouchers', debouncedParty, typeFilter],
     queryFn: async () => {
       const res = await api.get('/tally/vouchers', {
-        params: { party: partyQuery, type: typeFilter, limit: 500 },
+        params: { party: debouncedParty, type: typeFilter, limit: 500 },
       });
       return res.data;
     },
@@ -123,6 +129,17 @@ export default function TallyPage() {
       <div className="glass-card rounded-xl border border-slate-800 overflow-hidden">
         {isLoading ? (
           <div className="p-12 text-center text-xs text-slate-400">Loading Tally vouchers...</div>
+        ) : isError ? (
+          <div className="p-12 text-center space-y-2">
+            <p className="text-xs text-rose-400 font-semibold">Failed to load Tally vouchers.</p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs text-white font-semibold"
+            >
+              Retry
+            </button>
+          </div>
         ) : records.length === 0 ? (
           <div className="p-12 text-center space-y-2">
             <FileSpreadsheet className="w-8 h-8 text-slate-600 mx-auto" />
